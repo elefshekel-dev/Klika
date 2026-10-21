@@ -8,22 +8,22 @@ const PURPOSE_OPTIONS = ['ישיבה', 'שעת קהילה', 'הרצאה/סדנה
 // Booker options: Latin names first, then Hebrew names in alphabetical order
 const BOOKER_OPTIONS = [
   'Connect',
-  'Cybreex',
-  'MARKETAPI',
-  'RETAMA',
   'אביב ואנונו',
   'אוריאל חכימי',
   'אלון נבו',
-  'דניאל בלנקוביץ׳',
+  'דניאל בלנקוביץ',
   'הודיה בן חמו',
   'הנהלה',
   'יהודה ועקנין',
   'נוה מבורך',
   'נתנאל פרץ',
-  'סיראג׳',
   'צבי אופיר',
   'שחר עובדיה',
+  'יזם/יזמת חופשי',
 ];
+
+// המזמינה "הנהלה" פטורה מכל מגבלת שעות (משך או שעות פעילות)
+const UNLIMITED_BOOKER = 'הנהלה';
 
 function validateHoursClient(date, startTime, endTime) {
   if (!date || !startTime || !endTime) return null;
@@ -86,6 +86,16 @@ export default function NewBooking() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    // "הנהלה" פטורה מכל מגבלה — שעות פעילות ומשך — ושולחת ישירות
+    if (form.booker_name === UNLIMITED_BOOKER) {
+      if (durationMinutes() <= 0) {
+        setError('שעת הסיום חייבת להיות אחרי שעת ההתחלה');
+        return;
+      }
+      await submitBooking();
+      return;
+    }
 
     const hoursError = validateHoursClient(form.date, form.start_time, form.end_time);
     if (hoursError) { setError(hoursError); return; }

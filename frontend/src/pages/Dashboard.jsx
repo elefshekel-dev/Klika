@@ -4,13 +4,14 @@ import { getBookings } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 
 const ROOM_COLORS = {
-  'אולם סדנאות': '#2563eb',
+  'אולם סדנאות - אולם מלא': '#2563eb',
+  'אולם סדנאות - עמדת עבודה': '#0d9488',
   'חדר ישיבות': '#7c3aed',
 };
 
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 // days 5 (Fri) and 6 (Sat) are closed
-const rooms = ['אולם סדנאות', 'חדר ישיבות'];
+const rooms = ['אולם סדנאות - אולם מלא', 'אולם סדנאות - עמדת עבודה', 'חדר ישיבות'];
 
 function getMonthDates(baseDate) {
   const year = baseDate.getFullYear();

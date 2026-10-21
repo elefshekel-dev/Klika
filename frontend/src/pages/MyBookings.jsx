@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { getBookings, deleteBooking } from '../api';
 
 const ROOM_COLORS = {
-  'אולם סדנאות': '#2563eb',
+  'אולם סדנאות - אולם מלא': '#2563eb',
+  'אולם סדנאות - עמדת עבודה': '#0d9488',
   'חדר ישיבות': '#7c3aed',
 };
 
@@ -11,7 +12,7 @@ const STATUS_LABELS = { pending: 'ממתין', approved: 'מאושר', rejected:
 const STATUS_CLASSES = { pending: 'badge-warning', approved: 'badge-success', rejected: 'badge-danger' };
 
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-const rooms = ['אולם סדנאות', 'חדר ישיבות'];
+const rooms = ['אולם סדנאות - אולם מלא', 'אולם סדנאות - עמדת עבודה', 'חדר ישיבות'];
 
 function getMonthDates(baseDate) {
   const year = baseDate.getFullYear();

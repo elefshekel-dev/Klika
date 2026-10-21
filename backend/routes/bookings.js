@@ -60,10 +60,15 @@ router.post('/', async (req, res) => {
   const resolvedPurpose = purpose || '—';
   const resolvedParticipants = participants || 1;
 
-  const validateHours = req.app.get('validateOperatingHours');
-  const hoursError = validateHours(date, start_time, end_time);
-  if (hoursError) {
-    return res.status(400).json({ error: hoursError });
+  // "הנהלה" פטורה מכל מגבלת שעות פעילות ומשך
+  if (booker_name !== 'הנהלה') {
+    const validateHours = req.app.get('validateOperatingHours');
+    const hoursError = validateHours(date, start_time, end_time);
+    if (hoursError) {
+      return res.status(400).json({ error: hoursError });
+    }
+  } else if (end_time <= start_time) {
+    return res.status(400).json({ error: 'שעת הסיום חייבת להיות אחרי שעת ההתחלה' });
   }
 
   const room = await db.prepare('SELECT * FROM rooms WHERE id = ?').get(room_id);

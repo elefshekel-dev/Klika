@@ -76,6 +76,8 @@ db.init = async function init() {
   // Ensure additional rooms exist (idempotent — added on existing databases too)
   const extraRooms = [
     ['עמדת הטענה אופקית', 1, 'עמדת עבודה'],
+    ['אולם סדנאות - אולם מלא', 60, 'חלל גדול עם ציוד מולטימדיה'],
+    ['אולם סדנאות - עמדת עבודה', 10, 'עמדת עבודה בתוך האולם'],
   ];
   for (const [name, capacity, description] of extraRooms) {
     const exists = await db.prepare('SELECT id FROM rooms WHERE name = ?').get(name);
