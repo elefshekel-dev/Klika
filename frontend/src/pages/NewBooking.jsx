@@ -25,6 +25,10 @@ const BOOKER_OPTIONS = [
 // המזמינה "הנהלה" פטורה מכל מגבלת שעות (משך או שעות פעילות)
 const UNLIMITED_BOOKER = 'הנהלה';
 
+// שילוב "יזם/יזמת חופשי" + "אולם סדנאות - עמדת עבודה" הוא שריון ליום מלא, בלי בחירת שעות
+const FREE_DESK_BOOKER = 'יזם/יזמת חופשי';
+const FREE_DESK_ROOM = 'אולם סדנאות - עמדת עבודה';
+
 function validateHoursClient(date, startTime, endTime) {
   if (!date || !startTime || !endTime) return null;
   const d = new Date(date + 'T00:00:00');
@@ -87,6 +91,18 @@ export default function NewBooking() {
     e.preventDefault();
     setError('');
 
+    const room = rooms.find(r => r.id === Number(form.room_id));
+
+    // "יזם/יזמת חופשי" ב"עמדת עבודה" — שריון ליום מלא, בלי בחירת שעות
+    if (form.booker_name === FREE_DESK_BOOKER && room?.name === FREE_DESK_ROOM) {
+      if (!form.date) { setError('יש לבחור תאריך'); return; }
+      const dow = new Date(form.date + 'T00:00:00').getDay();
+      if (dow === 6) { setError('אין הזמנות בשבת'); return; }
+      const end = dow === 5 ? '14:00' : '20:00';
+      await submitBooking({ start_time: '08:00', end_time: end });
+      return;
+    }
+
     // "הנהלה" פטורה מכל מגבלה — שעות פעילות ומשך — ושולחת ישירות
     if (form.booker_name === UNLIMITED_BOOKER) {
       if (durationMinutes() <= 0) {
@@ -115,7 +131,7 @@ export default function NewBooking() {
     await submitBooking();
   };
 
-  const submitBooking = async () => {
+  const submitBooking = async (overrides = {}) => {
     setShowLongConfirm(false);
     setLoading(true);
     try {
@@ -125,8 +141,8 @@ export default function NewBooking() {
         purpose: form.purpose || '—',
         participants: 1,
         date: form.date,
-        start_time: form.start_time,
-        end_time: form.end_time,
+        start_time: overrides.start_time || form.start_time,
+        end_time: overrides.end_time || form.end_time,
       });
       setSuccess(true);
       setForm({
@@ -146,6 +162,7 @@ export default function NewBooking() {
 
   const selectedRoom = rooms.find(r => r.id === Number(form.room_id));
   const today = new Date().toISOString().split('T')[0];
+  const isFreeDeskFullDay = form.booker_name === FREE_DESK_BOOKER && selectedRoom?.name === FREE_DESK_ROOM;
 
   if (success) {
     return (
@@ -223,31 +240,37 @@ export default function NewBooking() {
               <p className="field-hint">ראשון-חמישי 08:00-20:00 | שישי 08:00-14:00 | שבת סגור</p>
             </div>
 
-            <div className="form-group form-row">
-              <div>
-                <label htmlFor="start_time">שעת התחלה *</label>
-                <input
-                  id="start_time"
-                  name="start_time"
-                  type="time"
-                  value={form.start_time}
-                  onChange={handleChange}
-                  min="08:00"
-                  required
-                />
+            {isFreeDeskFullDay ? (
+              <div className="form-group">
+                <p className="field-hint">שריון עמדת עבודה ליזם/ית חופשי/ת הוא ליום עבודה מלא — אין צורך בבחירת שעות.</p>
               </div>
-              <div>
-                <label htmlFor="end_time">שעת סיום *</label>
-                <input
-                  id="end_time"
-                  name="end_time"
-                  type="time"
-                  value={form.end_time}
-                  onChange={handleChange}
-                  required
-                />
+            ) : (
+              <div className="form-group form-row">
+                <div>
+                  <label htmlFor="start_time">שעת התחלה *</label>
+                  <input
+                    id="start_time"
+                    name="start_time"
+                    type="time"
+                    value={form.start_time}
+                    onChange={handleChange}
+                    min="08:00"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="end_time">שעת סיום *</label>
+                  <input
+                    id="end_time"
+                    name="end_time"
+                    type="time"
+                    value={form.end_time}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {error && <div className="alert alert-error">{error}</div>}
@@ -267,7 +290,7 @@ export default function NewBooking() {
             <h3>שריון ארוך</h3>
             <p>את עומדת לסגור את החדר ליותר משעה, האם את בטוחה?</p>
             <div className="modal-actions">
-              <button className="btn btn-primary" onClick={submitBooking} disabled={loading}>
+              <button className="btn btn-primary" onClick={() => submitBooking()} disabled={loading}>
                 {loading ? 'שולח...' : 'כן, שריין בכל זאת'}
               </button>
               <button className="btn btn-outline" onClick={() => setShowLongConfirm(false)}>
