@@ -80,6 +80,18 @@ app.get('/', (req, res) => {
   res.send('Klika Rooms API');
 });
 
+const { syncGoogleCalendar } = require('./calendarSync');
+
+// סנכרון ידני של יומן גוגל (למשל להרצה מיידית)
+app.get('/sync-calendar', async (req, res) => {
+  try {
+    const result = await syncGoogleCalendar();
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/rooms', require('./routes/rooms'));
@@ -90,6 +102,13 @@ db.init()
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
+    // סנכרון יומן גוגל ברקע (לא חוסם את עליית השרת), ואז כל 15 דקות
+    const runSync = () =>
+      syncGoogleCalendar()
+        .then(r => console.log('gcal sync:', JSON.stringify(r)))
+        .catch(e => console.error('gcal sync failed:', e.message));
+    runSync();
+    setInterval(runSync, 15 * 60 * 1000);
   })
   .catch((err) => {
     console.error('Failed to initialize database:', err);

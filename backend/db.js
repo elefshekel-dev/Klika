@@ -31,6 +31,11 @@ function normalize(params) {
 
 const db = { prepare };
 
+// הרצת מספר פקודות כתיבה בטרנזקציה אחת (round trip יחיד)
+db.batch = async function batch(statements) {
+  return client.batch(statements, 'write');
+};
+
 db.init = async function init() {
   await client.executeMultiple(`
     CREATE TABLE IF NOT EXISTS users (
