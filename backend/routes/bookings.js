@@ -60,8 +60,9 @@ router.post('/', async (req, res) => {
   const resolvedPurpose = purpose || '—';
   const resolvedParticipants = participants || 1;
 
-  // "הנהלה" פטורה מכל מגבלת שעות פעילות ומשך
-  if (booker_name !== 'הנהלה') {
+  // מזמינים פטורים (הנהלה / יזם חופשי) — בלי מגבלת שעות פעילות ומשך
+  const unlimitedBookers = ['הנהלה', 'יזם/יזמת חופשי'];
+  if (!unlimitedBookers.includes(booker_name)) {
     const validateHours = req.app.get('validateOperatingHours');
     const hoursError = validateHours(date, start_time, end_time);
     if (hoursError) {

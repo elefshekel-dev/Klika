@@ -20,8 +20,8 @@ const BOOKER_OPTIONS = [
   'יזם/יזמת חופשי',
 ];
 
-// המזמינה "הנהלה" פטורה מכל מגבלת שעות (משך או שעות פעילות)
-const UNLIMITED_BOOKER = 'הנהלה';
+// מזמינים הפטורים מכל מגבלת שעות (משך או שעות פעילות)
+const UNLIMITED_BOOKERS = ['הנהלה', 'יזם/יזמת חופשי'];
 
 // שילוב "יזם/יזמת חופשי" + "אולם סדנאות - עמדת עבודה" הוא שריון ליום מלא, בלי בחירת שעות
 const FREE_DESK_BOOKER = 'יזם/יזמת חופשי';
@@ -101,8 +101,8 @@ export default function NewBooking() {
       return;
     }
 
-    // "הנהלה" פטורה מכל מגבלה — שעות פעילות ומשך — ושולחת ישירות
-    if (form.booker_name === UNLIMITED_BOOKER) {
+    // מזמינים פטורים (הנהלה / יזם חופשי) — בלי מגבלת שעות פעילות ומשך
+    if (UNLIMITED_BOOKERS.includes(form.booker_name)) {
       if (durationMinutes() <= 0) {
         setError('שעת הסיום חייבת להיות אחרי שעת ההתחלה');
         return;
