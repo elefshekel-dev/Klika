@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getBookings, deleteBooking } from '../api';
-
-const ROOM_COLORS = {
-  'אולם סדנאות - אולם מלא': '#2563eb',
-  'אולם סדנאות - עמדת עבודה': '#0d9488',
-  'חדר ישיבות': '#7c3aed',
-};
+import { colorForBooker, BOOKER_COLORS, BOOKER_LEGEND, BOLD_BOOKER } from '../lib/bookerColors';
 
 const STATUS_LABELS = { pending: 'ממתין', approved: 'מאושר', rejected: 'נדחה' };
 const STATUS_CLASSES = { pending: 'badge-warning', approved: 'badge-success', rejected: 'badge-danger' };
 
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-const rooms = ['אולם סדנאות - אולם מלא', 'אולם סדנאות - עמדת עבודה', 'חדר ישיבות'];
 
 function getMonthDates(baseDate) {
   const year = baseDate.getFullYear();
@@ -118,7 +112,7 @@ export default function MyBookings() {
                         <div
                           key={b.id}
                           className="booking-chip"
-                          style={{ background: ROOM_COLORS[b.room_name] || '#6b7280', cursor: 'pointer' }}
+                          style={{ background: colorForBooker(b.booker_name), cursor: 'pointer', fontWeight: b.booker_name === BOLD_BOOKER ? 700 : undefined }}
                           onClick={() => setSelectedBooking(b)}
                           title={`${b.room_name} | ${b.purpose} (${b.start_time}-${b.end_time})`}
                         >
@@ -136,10 +130,10 @@ export default function MyBookings() {
       </div>
 
       <div className="legend">
-        {rooms.map(room => (
-          <div key={room} className="legend-item">
-            <span className="legend-dot" style={{ background: ROOM_COLORS[room] }}></span>
-            <span>{room}</span>
+        {BOOKER_LEGEND.map(name => (
+          <div key={name} className="legend-item">
+            <span className="legend-dot" style={{ background: BOOKER_COLORS[name] }}></span>
+            <span style={{ fontWeight: name === BOLD_BOOKER ? 700 : undefined }}>{name}</span>
           </div>
         ))}
       </div>

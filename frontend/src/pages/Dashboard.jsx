@@ -2,12 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getBookings } from '../api';
 import { useAuth } from '../contexts/AuthContext';
-
-const ROOM_COLORS = {
-  'אולם סדנאות - אולם מלא': '#2563eb',
-  'אולם סדנאות - עמדת עבודה': '#0d9488',
-  'חדר ישיבות': '#7c3aed',
-};
+import { colorForBooker, BOOKER_COLORS, BOOKER_LEGEND, BOLD_BOOKER } from '../lib/bookerColors';
 
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 // days 5 (Fri) and 6 (Sat) are closed
@@ -132,7 +127,7 @@ export default function Dashboard() {
                           <div
                             key={b.id}
                             className="booking-chip"
-                            style={{ background: ROOM_COLORS[room], cursor: 'pointer' }}
+                            style={{ background: colorForBooker(b.booker_name), cursor: 'pointer', fontWeight: b.booker_name === BOLD_BOOKER ? 700 : undefined }}
                             onClick={() => setSelectedBooking({ ...b, room_name: room })}
                             title={`${room} | ${b.booker_name} - ${b.purpose} (${b.start_time}-${b.end_time})`}
                           >
@@ -151,10 +146,10 @@ export default function Dashboard() {
       </div>
 
       <div className="legend">
-        {rooms.map(room => (
-          <div key={room} className="legend-item">
-            <span className="legend-dot" style={{ background: ROOM_COLORS[room] }}></span>
-            <span>{room}</span>
+        {BOOKER_LEGEND.map(name => (
+          <div key={name} className="legend-item">
+            <span className="legend-dot" style={{ background: BOOKER_COLORS[name] }}></span>
+            <span style={{ fontWeight: name === BOLD_BOOKER ? 700 : undefined }}>{name}</span>
           </div>
         ))}
       </div>
